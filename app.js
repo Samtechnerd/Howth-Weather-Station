@@ -17,6 +17,25 @@ function updateBar(fillId, value, min, max) {
     if (trackWidth > 0) fill.style.backgroundSize = `${trackWidth}px 100%`;
 }
 
+// Semi-circular arc gauges (pressure, UV): the arc path has pathLength=100,
+// so the dash length is simply the percentage to fill.
+function updateArc(arcId, value, min, max) {
+    const arc = document.getElementById(arcId);
+    if (!arc || value == null) return;
+    const percent = Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
+    arc.style.strokeDasharray = `${percent} 100`;
+    arc.style.opacity = 1;
+}
+
+function uvLabel(uvi) {
+    if (uvi == null) return '';
+    if (uvi < 3) return 'Low';
+    if (uvi < 6) return 'Moderate';
+    if (uvi < 8) return 'High';
+    if (uvi < 11) return 'Very high';
+    return 'Extreme';
+}
+
 function windDegreesToText(deg) {
     if (deg == null) return '--';
     const directions = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
@@ -51,7 +70,9 @@ async function fetchAndUpdateData() {
 
         setText('temp-value', fmt(data.tempC, 1));
         updateBar('temp-fill', data.tempC, -10, 40);
-        setText('dew-point-value', data.dewPointC != null ? fmt(data.dewPointC, 1) + '°C' : '--');
+        const dew = data.dewPointC != null ? fmt(data.dewPointC, 1) + '°C' : '--';
+        setText('dew-point-value', dew);
+        setText('dew-point-tile', dew);
 
         setText('humidity-value', data.humidity != null ? data.humidity : 'X');
         updateBar('humidity-fill', data.humidity, 0, 100);
@@ -74,9 +95,19 @@ async function fetchAndUpdateData() {
         setText('rain-yearly-stat', fmt(data.rainYearlyMm, 0));
 
         setText('relative-pressure-value', fmt(data.pressureHpa, 1));
+        updateArc('pressure-arc', data.pressureHpa, 960, 1050);
 
         setText('solar-value', data.solarWm2 != null ? fmt(data.solarWm2, 0) + ' W/m²' : '--');
         setText('uvi-value', data.uvi != null ? data.uvi : '--');
+        setText('uvi-label', uvLabel(data.uvi));
+        updateArc('uvi-arc', data.uvi, 0, 11);
+
+        // Hero quick stats
+        setText('hero-wind', data.windSpeedKmh != null ? fmt(data.windSpeedKmh, 0) : '--');
+        setText('hero-wind-dir', data.windDirDeg != null ? windDegreesToText(data.windDirDeg) : '');
+        setText('hero-humidity', data.humidity != null ? data.humidity : '--');
+        setText('hero-rain-today', data.rainDailyMm != null ? fmt(data.rainDailyMm, 1) : '--');
+        setText('hero-pressure', data.pressureHpa != null ? fmt(data.pressureHpa, 0) : '--');
 
         setLiveStatus(true);
     } catch (error) {

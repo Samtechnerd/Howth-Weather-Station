@@ -170,15 +170,11 @@ function init() {
     fetchAndRenderTrends();
     setInterval(fetchAndRenderTrends, TRENDS_REFRESH_MS);
 
-    const themeSwitch = document.getElementById('theme-switch');
-    if (themeSwitch) {
-        themeSwitch.addEventListener('change', () => {
-            // Re-render with theme-appropriate axis/grid colors without
-            // hitting the network again — CSS vars flip synchronously via
-            // theme.js's own change handler, so read them just after.
-            setTimeout(() => { if (lastTrendsData) renderAll(lastTrendsData); }, 0);
-        });
-    }
+    // Re-render with theme-appropriate axis/grid colors without hitting the
+    // network again — theme.js fires this after the CSS vars have flipped.
+    document.addEventListener('hws:themechange', () => {
+        if (lastTrendsData) renderAll(lastTrendsData);
+    });
 }
 
 if (document.readyState === 'loading') {

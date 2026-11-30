@@ -1,12 +1,12 @@
 // Shared theme system for all Howth Weather Station pages — System / Light /
 // Dark. The `data-theme` attribute is set as early as possible (inline in
 // <head>) to avoid a flash of the wrong theme; this file resolves the full
-// preference, wires up the desktop toggle, reacts to OS scheme changes when
+// preference, wires up the legacy toggle (if present), reacts to OS scheme changes when
 // on "system", and keeps the theme-color meta tag in sync. It also exposes
 // window.HWSTheme so the mobile settings sheet (settings.js) can read/set
 // the preference without duplicating this logic.
 (function () {
-    var THEME_COLORS = { dark: '#14161a', light: '#f1f3f6' };
+    var THEME_COLORS = { dark: '#0e1320', light: '#eef2f7' };
     var STORAGE_KEY = 'themePreference';
     var LEGACY_STORAGE_KEY = 'theme'; // pre-3-way binary toggle
     var media = window.matchMedia('(prefers-color-scheme: dark)');
@@ -35,6 +35,8 @@
         syncThemeColor(resolved);
         var toggle = document.getElementById('theme-switch');
         if (toggle) toggle.checked = resolved === 'light';
+        // Lets canvas-drawn UI (Chart.js) re-read the CSS color tokens.
+        document.dispatchEvent(new CustomEvent('hws:themechange', { detail: resolved }));
         return resolved;
     }
 
