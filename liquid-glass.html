@@ -1,0 +1,229 @@
+<title>Howth Liquid Glass</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a polished OS-style glass interface
+   IDEA a weather station's home screen seen through panes of liquid glass over Howth harbour at dusk
+   PICTURE the harbour scene itself, refracted and lensed by every glass element; a draggable glass lens
+   COLOUR fixed dusk palette: deep blue sea, coral-to-violet sky, white glass, lime accent #c8ff6a
+   TYPE Inter Tight display + Inter text
+   LAYOUT glass nav on top, big weather card + hourly strip, then a grid of control/tile panes, dock at foot; one column on phone */
+:root{color-scheme:dark;--ink:#fff;--soft:rgba(255,255,255,.72);--acc:#c8ff6a;--r:28px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:#1b2a55;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100svh}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.wrap{max-width:1240px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 20px) max(4vw,16px,env(safe-area-inset-right,0px)) 140px max(4vw,16px,env(safe-area-inset-left,0px))}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;letter-spacing:-.02em;line-height:1.05}
+/* the glass recipe */
+.glass{position:relative;isolation:isolate;border-radius:var(--r);background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(16px) saturate(190%) brightness(1.08);backdrop-filter:blur(16px) saturate(190%) brightness(1.08);box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -1px 1px rgba(255,255,255,.18),inset 0 0 24px rgba(255,255,255,.10),0 10px 30px rgba(10,15,50,.28)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;background:linear-gradient(150deg,rgba(255,255,255,.95),rgba(255,255,255,.08) 35%,rgba(255,255,255,0) 60%,rgba(255,255,255,.55));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 60% at 20% 0%,rgba(255,255,255,.28),transparent 55%);pointer-events:none;z-index:-1}
+.refract{-webkit-backdrop-filter:blur(3px) saturate(200%) url(#lg);backdrop-filter:url(#lg) blur(2px) saturate(200%)}
+.pane{padding:22px}
+.lbl{font-size:13px;color:var(--soft);font-weight:500}
+/* nav */
+nav{display:flex;align-items:center;gap:10px;padding:8px;border-radius:999px;margin-bottom:22px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;padding:0 12px;font-family:"Inter Tight";font-weight:700;font-size:18px}
+.brand i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--acc) 40%,#3fbf8a);box-shadow:0 0 18px rgba(200,255,106,.7)}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:999px;position:relative;margin-left:auto}
+.tabs button,.seg button{all:unset;cursor:pointer;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:500;color:var(--soft);position:relative;z-index:1;transition:color .2s}
+.tabs button[aria-selected=true],.seg button[aria-selected=true]{color:#fff}
+.pill{position:absolute;top:4px;bottom:4px;border-radius:999px;transition:left .45s cubic-bezier(.3,1.4,.5,1),width .45s cubic-bezier(.3,1.4,.5,1);z-index:0}
+.search{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;min-width:200px}
+.search input{all:unset;font-size:16px;width:100%;color:#fff}
+.search input::placeholder{color:var(--soft)}
+/* grid */
+.grid{display:grid;gap:18px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.c8{grid-column:span 8}.c4{grid-column:span 4}.c6{grid-column:span 6}.c3{grid-column:span 3}.c12{grid-column:span 12}
+@media(max-width:960px){.c8,.c4,.c6,.c12{grid-column:span 12}.c3{grid-column:span 6}}
+@media(max-width:560px){.c3{grid-column:span 12}.tabs{margin-left:0;width:100%}.search{width:100%}}
+/* hero weather */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:12px 28px;align-items:end;padding:28px}
+.temp{font-family:"Inter Tight";font-weight:300;font-size:clamp(84px,13vw,148px);line-height:.85;letter-spacing:-.05em}
+.temp sup{font-size:.4em;vertical-align:top;position:relative;top:.25em}
+.hero h1{font-size:clamp(30px,4vw,44px);font-weight:600}
+.stats{display:flex;gap:10px;flex-wrap:wrap;grid-column:1/-1;margin-top:8px}
+.chip{padding:10px 16px;border-radius:18px;font-size:14px;white-space:nowrap}
+.chip b{display:block;font-family:"Inter Tight";font-size:20px;font-weight:600}
+@media(max-width:560px){.hero{grid-template-columns:1fr}}
+/* hourly */
+.hours{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.hr{flex:0 0 74px;display:grid;justify-items:center;gap:6px;padding:14px 0;border-radius:22px;font-size:14px}
+.hr b{font-family:"Inter Tight";font-size:20px;font-weight:600}
+.hr.now{background:linear-gradient(180deg,rgba(200,255,106,.4),rgba(200,255,106,.08))}
+/* controls */
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.14)}
+.row:last-child{border-bottom:0}
+.sw{all:unset;cursor:pointer;width:62px;height:34px;border-radius:999px;position:relative;flex:none;background:rgba(255,255,255,.18);box-shadow:inset 0 1px 3px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.25);transition:background .3s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:40px;height:28px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.7));box-shadow:0 3px 10px rgba(0,0,0,.25),inset 0 -2px 3px rgba(0,0,0,.08);transition:transform .45s cubic-bezier(.3,1.5,.5,1),width .2s}
+.sw:active::after{width:46px}
+.sw[aria-checked=true]{background:var(--acc)}
+.sw[aria-checked=true]::after{transform:translateX(16px)}
+.sw[aria-checked=true]:active::after{transform:translateX(10px)}
+.seg{display:flex;padding:4px;border-radius:999px;position:relative;margin-top:6px}
+.seg button{flex:1;text-align:center;padding:8px 0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:9px;background:linear-gradient(90deg,var(--acc) var(--p,50%),rgba(255,255,255,.2) var(--p,50%));box-shadow:inset 0 1px 2px rgba(0,0,0,.3);margin:14px 0 4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:28px;border-radius:999px;background:rgba(255,255,255,.35);backdrop-filter:blur(4px);box-shadow:inset 0 1px 1px #fff,inset 0 0 0 1px rgba(255,255,255,.6),0 4px 12px rgba(0,0,0,.3);cursor:grab;transition:transform .2s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25)}
+input[type=range]::-moz-range-thumb{width:44px;height:28px;border:0;border-radius:999px;background:rgba(255,255,255,.75);box-shadow:0 4px 12px rgba(0,0,0,.3)}
+/* tiles */
+.tile h3{font-size:30px;font-weight:600;margin-top:6px}
+.tide{height:110px;margin-top:12px}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.18);margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#7ee0ff,var(--acc))}
+.compass{width:120px;height:120px;border-radius:50%;margin:10px auto 0;display:grid;place-items:center}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{all:unset;cursor:pointer;padding:12px 20px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.btn:hover{transform:scale(1.05)}.btn:active{transform:scale(.94)}
+.btn:focus-visible,.sw:focus-visible,.tabs button:focus-visible,.seg button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.btn.tint{background:linear-gradient(135deg,rgba(200,255,106,.75),rgba(126,224,255,.45));color:#0d1a2e}
+.round{width:48px;height:48px;padding:0;display:grid;place-items:center}
+/* notifications */
+.notes{display:grid;gap:12px}
+.note{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:14px 16px;border-radius:24px}
+.note .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center}
+.note small{color:var(--soft);font-size:13px}
+.note p{margin:0;font-size:14px;color:var(--soft)}
+/* dock */
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;gap:10px;padding:10px;border-radius:30px;z-index:5}
+.dock button{all:unset;cursor:pointer;width:54px;height:54px;border-radius:18px;display:grid;place-items:center;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.dock button:hover{transform:translateY(-8px) scale(1.15)}
+.dock svg,.ico{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* lens */
+#lens{position:fixed;width:150px;height:150px;border-radius:50%;left:calc(100% - 200px);top:140px;cursor:grab;z-index:6;touch-action:none;display:grid;place-items:center;font-size:13px;color:rgba(255,255,255,.85);text-align:center}
+#lens.drag{cursor:grabbing;transform:scale(1.06)}
+@media(max-width:560px){#lens{width:110px;height:110px;left:calc(100% - 130px)}}
+.foot{margin-top:18px;font-size:13px;color:var(--soft);text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<!-- refraction filter: displaces the backdrop near the edges like thick glass -->
+<svg width="0" height="0" style="position:absolute">
+  <filter id="lg" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="n"/>
+    <feGaussianBlur in="n" stdDeviation="2" result="nb"/>
+    <feDisplacementMap in="SourceGraphic" in2="nb" scale="60" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<!-- Howth harbour at dusk: the backdrop every pane refracts -->
+<svg id="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f7a"/><stop offset=".4" stop-color="#8a4fb8"/><stop offset=".68" stop-color="#ff7a6b"/><stop offset=".8" stop-color="#ffc27a"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b5fbf"/><stop offset="1" stop-color="#0d1b4a"/></linearGradient>
+    <radialGradient id="sun"><stop offset="0" stop-color="#fff5c8"/><stop offset=".35" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff8a6b" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <circle cx="1080" cy="640" r="260" fill="url(#sun)"/>
+  <circle cx="1080" cy="640" r="70" fill="#fff1c0"/>
+  <g fill="#ffb3a7" opacity=".55"><ellipse cx="300" cy="220" rx="220" ry="26"/><ellipse cx="420" cy="260" rx="160" ry="18"/><ellipse cx="1300" cy="180" rx="240" ry="22"/><ellipse cx="900" cy="330" rx="180" ry="16"/></g>
+  <path d="M0 690 C140 560 260 520 400 560 C520 590 600 520 720 540 C800 555 840 620 900 690Z" fill="#4b2f74"/>
+  <path d="M0 720 C120 640 240 610 380 640 C480 660 560 620 660 650 L760 720Z" fill="#33215a"/>
+  <rect x="1250" y="560" width="26" height="130" fill="#f4e9ff"/><rect x="1246" y="548" width="34" height="18" fill="#2a1d4d"/><path d="M1246 548 L1263 528 L1280 548Z" fill="#2a1d4d"/><rect x="1250" y="600" width="26" height="14" fill="#ff5a6b"/><rect x="1250" y="640" width="26" height="14" fill="#ff5a6b"/>
+  <path d="M900 690 L1250 690 L1250 700 L900 700Z" fill="#2a1d4d"/>
+  <rect y="690" width="1600" height="310" fill="url(#sea)"/>
+  <g fill="#ffd9a0" opacity=".7" id="glint"></g>
+  <g fill="#1a1440"><path d="M520 760 L640 760 L620 782 L540 782Z"/><rect x="576" y="700" width="4" height="60"/><path d="M580 704 L630 752 L580 752Z" fill="#fff"/></g>
+</svg>
+
+<div class="wrap">
+  <nav class="glass">
+    <div class="brand"><i></i>Howth Station</div>
+    <div class="tabs glass" role="tablist" id="tabs"><span class="pill glass"></span><button role="tab" aria-selected="true">Now</button><button role="tab" aria-selected="false">Tides</button><button role="tab" aria-selected="false">Radar</button><button role="tab" aria-selected="false">History</button></div>
+    <label class="search glass"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Search stations"></label>
+  </nav>
+
+  <div class="grid">
+    <section class="glass hero c8 refract">
+      <div class="temp" id="temp">11<sup>°</sup></div>
+      <div><div class="lbl">Howth Harbour · West Pier</div><h1>Clear dusk, a fresh westerly</h1><div class="lbl" style="margin-top:6px">Feels like 8° · High 13° · Low 7°</div></div>
+      <div class="stats">
+        <div class="chip glass">Wind<b id="wind">24 km/h W</b></div>
+        <div class="chip glass">Gusts<b>38 km/h</b></div>
+        <div class="chip glass">Humidity<b>78%</b></div>
+        <div class="chip glass">Pressure<b>1016 hPa</b></div>
+        <div class="chip glass">Sea temp<b>12.4°</b></div>
+      </div>
+    </section>
+
+    <section class="glass pane c4">
+      <div class="lbl">Station controls</div>
+      <div class="row"><span>Live updates</span><button class="sw" role="switch" aria-checked="true"></button></div>
+      <div class="row"><span>Gale alerts</span><button class="sw" role="switch" aria-checked="true"></button></div>
+      <div class="row"><span>Night mode sensor</span><button class="sw" role="switch" aria-checked="false"></button></div>
+      <div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><span>Glass refraction</span><span class="lbl" id="bv">16px</span></div><input type="range" id="blur" min="0" max="40" value="16"></div>
+      <div class="seg glass" id="units"><span class="pill glass"></span><button aria-selected="true">°C</button><button aria-selected="false">°F</button></div>
+    </section>
+
+    <section class="glass pane c12">
+      <div class="lbl" style="margin-bottom:10px">Next 12 hours</div>
+      <div class="hours" id="hours"></div>
+    </section>
+
+    <section class="glass pane tile c3"><div class="lbl">High tide</div><h3>21:42</h3><div class="lbl">3.9 m · then low at 03:55</div><svg class="tide" id="tide" width="100%" viewBox="0 0 200 110" preserveAspectRatio="none"></svg></section>
+    <section class="glass pane tile c3"><div class="lbl">Wind direction</div><div class="compass glass"><svg viewBox="0 0 100 100" width="90" height="90"><g fill="none" stroke="rgba(255,255,255,.4)"><circle cx="50" cy="50" r="40"/></g><g font-size="11" fill="#fff" text-anchor="middle" font-family="Inter"><text x="50" y="16">N</text><text x="50" y="94">S</text><text x="90" y="54">E</text><text x="10" y="54">W</text></g><path d="M50 50 L22 46 L22 54Z" fill="#c8ff6a"/><circle cx="50" cy="50" r="5" fill="#fff"/></svg></div></section>
+    <section class="glass pane tile c3"><div class="lbl">UV index</div><h3>0 Low</h3><div class="bar"><i style="width:4%"></i></div><div class="lbl" style="margin-top:28px">Sunset</div><h3>16:12</h3></section>
+    <section class="glass pane tile c3"><div class="lbl">Rain chance</div><h3>10%</h3><div class="bar"><i style="width:10%"></i></div><div class="btns"><button class="btn glass tint">Full report</button><button class="btn glass round" aria-label="Share"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button></div></section>
+
+    <section class="c6 notes" id="notes"></section>
+    <section class="glass pane c6">
+      <div class="lbl">Buttons &amp; materials</div>
+      <div class="btns"><button class="btn glass">Clear glass</button><button class="btn glass tint">Tinted</button><button class="btn glass refract">Refractive</button><button class="btn glass round" aria-label="Refresh"><svg class="ico" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg></button></div>
+      <div class="row" style="margin-top:14px"><span>Data from sensor array</span><span class="chip glass">Online</span></div>
+      <div class="row"><span>Last sync</span><span class="lbl" id="sync">just now</span></div>
+    </section>
+  </div>
+  <p class="foot">Sample readings for illustration. Drag the glass lens around the page.</p>
+</div>
+
+<div id="lens" class="glass refract">drag me</div>
+
+<div class="dock glass">
+  <button aria-label="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button>
+  <button aria-label="Wind"><svg viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8"/></svg></button>
+  <button aria-label="Rain"><svg viewBox="0 0 24 24"><path d="M7 15a5 5 0 1 1 1-9.9A6 6 0 0 1 19 9a4 4 0 0 1-1 7.9M8 19l-1 2M12 19l-1 2M16 19l-1 2"/></svg></button>
+  <button aria-label="Tides"><svg viewBox="0 0 24 24"><path d="M2 12c3-3 5-3 8 0s5 3 8 0 3-1 4 0M2 18c3-3 5-3 8 0s5 3 8 0 3-1 4 0"/></svg></button>
+  <button aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// glints on the water
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+$('#glint').innerHTML=Array.from({length:60},()=>{const y=700+rnd()**2*280,x=1080+(rnd()-.5)*(80+(y-700)*1.6);return `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${(10+rnd()*40).toFixed(0)}" height="2" rx="1"/>`}).join('');
+// hourly
+let unit='C';const temps=[11,10,10,9,9,8,8,8,7,7,8,9];
+const icons={c:'<path d="M12 3a6 6 0 1 0 6 9 7 7 0 0 1-6-9z"/>',p:'<path d="M7 17a4 4 0 1 1 .9-7.9A5 5 0 0 1 17 11a3 3 0 0 1 0 6z"/>'};
+const conv=t=>unit==='C'?t:Math.round(t*9/5+32);
+const drawHours=()=>{$('#hours').innerHTML=temps.map((t,i)=>`<div class="hr glass ${i?'':'now'}"><span class="lbl">${i?String((17+i)%24).padStart(2,'0'):'Now'}</span><svg class="ico" viewBox="0 0 24 24">${i%4===2?icons.p:icons.c}</svg><b>${conv(t)}°</b></div>`).join('');$('#temp').innerHTML=conv(11)+'<sup>°</sup>'};
+drawHours();
+// tide curve
+const pts=Array.from({length:41},(_,i)=>{const x=i*5,y=55-40*Math.sin(i/40*Math.PI*1.6-.4);return [x,y]});
+$('#tide').innerHTML=`<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ee0ff" stop-opacity=".6"/><stop offset="1" stop-color="#7ee0ff" stop-opacity="0"/></linearGradient></defs><path d="M0 110 L${pts.map(p=>p.join(' ')).join(' L')} L200 110Z" fill="url(#tg)"/><path d="M${pts.map(p=>p.join(' ')).join(' L')}" fill="none" stroke="#c8ff6a" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
+// sliding pill for tab groups
+const pillGroup=(g,cb)=>{const pill=g.querySelector('.pill'),bs=[...g.querySelectorAll('button')];
+  const place=()=>{const b=bs.find(b=>b.getAttribute('aria-selected')==='true');pill.style.left=b.offsetLeft+'px';pill.style.width=b.offsetWidth+'px'};
+  bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-selected',x===b));place();cb&&cb(b.textContent)});
+  const ro=new ResizeObserver(place);ro.observe(g);place()};
+pillGroup($('#tabs'));
+pillGroup($('#units'),t=>{unit=t.includes('F')?'F':'C';drawHours()});
+// switches
+$$('.sw').forEach(s=>s.onclick=()=>s.setAttribute('aria-checked',s.getAttribute('aria-checked')!=='true'));
+// blur slider
+const bl=$('#blur'),setB=()=>{const v=bl.value;bl.style.setProperty('--p',v/40*100+'%');$('#bv').textContent=v+'px';$$('.glass:not(.refract)').forEach(e=>{const f=`blur(${v}px) saturate(190%) brightness(1.08)`;e.style.backdropFilter=f;e.style.webkitBackdropFilter=f})};
+bl.oninput=setB;setB();
+// notifications
+const notes=[['#ff7a6b','Gale warning lifted','Met Éireann · 4 min ago','Westerlies easing to force 5 by midnight.'],['#7ee0ff','High tide in 2h 10m','Tides · 12 min ago','3.9 m at 21:42, mind the West Pier steps.'],['#c8ff6a','Sensor calibrated','Station · 1 h ago','Anemometer drift corrected, readings nominal.']];
+$('#notes').innerHTML=notes.map(n=>`<div class="note glass"><div class="ic glass" style="background:${n[0]}55"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0"/></svg></div><div><b>${n[1]}</b><p>${n[3]}</p></div><small>${n[2].split(' · ')[1]}</small></div>`).join('');
+// draggable lens
+const L=$('#lens');let dx=0,dy=0;
+L.onpointerdown=e=>{L.setPointerCapture(e.pointerId);const r=L.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;L.classList.add('drag')};
+L.onpointermove=e=>{if(!L.classList.contains('drag'))return;L.style.left=Math.max(0,Math.min(innerWidth-L.offsetWidth,e.clientX-dx))+'px';L.style.top=Math.max(0,Math.min(innerHeight-L.offsetHeight,e.clientY-dy))+'px'};
+L.onpointerup=()=>L.classList.remove('drag');
+// sync ticker
+let s=0;setInterval(()=>{s+=5;$('#sync').textContent=s<60?s+' s ago':Math.floor(s/60)+' min ago'},5000);
+}
+</script>
