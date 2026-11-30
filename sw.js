@@ -6,12 +6,14 @@
 // Windy, met.ie) is never cached: those requests pass straight through
 // to the network untouched.
 //
+// v3: redesigned UI (top bar + sky hero) and new weather-codes.js / sky.js.
+//
 // Cache name bumped to v2: v1 could end up with a *redirected* Response
 // cached for a page navigation, which is what caused the Safari bug this
 // version fixes — see the comment above the navigate check below. Bumping
 // the name forces those stale/broken v1 entries out via the existing
 // version-mismatch cleanup in `activate`.
-const CACHE_NAME = 'hws-shell-v2';
+const CACHE_NAME = 'hws-shell-v3';
 
 // Static assets only — HTML pages are deliberately not precached here;
 // see the navigate handling note below for why.
@@ -25,6 +27,8 @@ const APP_SHELL = [
     'forecast.js',
     'alerts.js',
     'settings.js',
+    'weather-codes.js',
+    'sky.js',
     'vendor/chart.umd.min.js',
     'howthw.png',
     'manifest.json',
